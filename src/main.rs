@@ -225,8 +225,9 @@ fn find_all<'a>(all: &'a [Fx], names: &[String]) -> Result<Vec<&'a Fx>> {
     names
         .iter()
         .map(|n| {
-            catalog::find(all, n)
-                .ok_or_else(|| anyhow::anyhow!("No single Knob FX matches \"{n}\". Try: knobfx list --search \"{n}\""))
+            catalog::find(all, n).ok_or_else(|| {
+                anyhow::anyhow!("No single Knob FX matches \"{n}\". Try: knobfx-cli list --search \"{n}\"")
+            })
         })
         .collect()
 }
@@ -267,7 +268,7 @@ fn print_check(all: &[Fx], card: &Card) {
     }
     match rows.iter().filter(|r| r.state == CheckState::Update).count() {
         0 => println!("\nNothing to update."),
-        n => println!("\n{n} can be updated. Run: knobfx update"),
+        n => println!("\n{n} can be updated. Run: knobfx-cli update"),
     }
 }
 

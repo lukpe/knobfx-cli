@@ -755,7 +755,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "knobfx"
+name = "knobfx-cli"
 version = "0.2.0"
 dependencies = [
  "anyhow",

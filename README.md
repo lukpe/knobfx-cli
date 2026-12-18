@@ -1,4 +1,4 @@
-# knobfx
+# knobfx-cli
 
 [![Test](https://github.com/lukpe/knobfx-cli/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lukpe/knobfx-cli/actions/workflows/test.yml)
 [![Build](https://github.com/lukpe/knobfx-cli/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/lukpe/knobfx-cli/actions/workflows/build.yml)
@@ -12,17 +12,17 @@ A terminal dashboard that downloads and updates Knob FX for the Akai MPC Sample,
 Download the archive for macOS (Apple silicon and Intel) or Linux (x86-64) from the [latest release](https://github.com/lukpe/knobfx-cli/releases/latest), or use the GitHub CLI:
 
 ```bash
-gh release download --repo lukpe/knobfx-cli --pattern 'knobfx-macos-universal.tar.gz'
+gh release download --repo lukpe/knobfx-cli --pattern 'knobfx-cli-macos-universal.tar.gz'
 ```
 
 ```bash
-tar -xzf knobfx-macos-universal.tar.gz && ./knobfx-macos-universal/knobfx
+tar -xzf knobfx-cli-macos-universal.tar.gz && ./knobfx-cli-macos-universal/knobfx-cli
 ```
 
 The macOS build isn't notarized by Apple. If you downloaded it with a browser and macOS blocks it, run this first:
 
 ```bash
-xattr -d com.apple.quarantine knobfx-macos-universal/knobfx
+xattr -d com.apple.quarantine knobfx-cli-macos-universal/knobfx-cli
 ```
 
 ## Build it yourself
@@ -33,7 +33,7 @@ You need [Rust](https://rustup.rs).
 cargo run --release
 ```
 
-To have `knobfx` as a command everywhere:
+To have `knobfx-cli` as a command everywhere:
 
 ```bash
 cargo install --path .
@@ -73,14 +73,14 @@ Every commit is tested. A commit on `main` is also built and released as `v0.2.N
 ## Without the dashboard
 
 ```bash
-knobfx list --sort stars
-knobfx install bathhouse
-knobfx check
-knobfx update
-knobfx remove bathhouse
+knobfx-cli list --sort stars
+knobfx-cli install bathhouse
+knobfx-cli check
+knobfx-cli update
+knobfx-cli remove bathhouse
 ```
 
-These use the SD card, or `~/Downloads/MPC Knob FX` when there is no card. Choose with `--to card`, `--to folder`, `--card PATH` or `--folder PATH`. They never ask questions: a plugin folder that this tool didn't install is skipped unless you add `--yes`. See `knobfx --help`.
+These use the SD card, or `~/Downloads/MPC Knob FX` when there is no card. Choose with `--to card`, `--to folder`, `--card PATH` or `--folder PATH`. They never ask questions: a plugin folder that this tool didn't install is skipped unless you add `--yes`. See `knobfx-cli --help`.
 
 ## How it works
 
@@ -98,3 +98,7 @@ These use the SD card, or `~/Downloads/MPC Knob FX` when there is no card. Choos
 - Each Knob FX belongs to its maker.
 
 Not affiliated with Akai Professional or inMusic Brands.
+
+## License
+
+[MIT](LICENSE)

@@ -220,7 +220,7 @@ pub fn run(catalog: Catalog, options: Options) {
     }
 
     let mut siv = cursive::default();
-    siv.set_window_title("knobfx");
+    siv.set_window_title("knobfx-cli");
     siv.set_user_data(app.clone());
     siv.set_theme(SCHEMES[0].theme());
     build_menubar(&mut siv);
@@ -1154,7 +1154,7 @@ fn about(siv: &mut Cursive) {
     message(
         siv,
         "About",
-        "knobfx downloads and updates Knob FX for the Akai MPC Sample.\n\n\
+        "knobfx-cli downloads and updates Knob FX for the Akai MPC Sample.\n\n\
          Catalog data: Sample Mods (https://samplemods.com), CC BY 4.0.\n\
          Interface: Cursive (https://github.com/gyscos/cursive), MIT.\n\n\
          Each Knob FX belongs to its maker. Not affiliated with Akai Professional or inMusic Brands.",
@@ -1263,7 +1263,7 @@ fn ask_replace(siv: &mut Cursive, folder: &str, place: &str, tx: mpsc::Sender<bo
             s.pop_layer();
         }
     };
-    let text = format!("This folder is already {place}, and knobfx didn't install it:\n\n{folder}\n\nReplace it?");
+    let text = format!("This folder is already {place}, and knobfx-cli didn't install it:\n\n{folder}\n\nReplace it?");
     let dialog = Dialog::around(TextView::new(text).max_width(64))
         .title("Replace it?")
         .title_delimiters(false)

@@ -269,7 +269,7 @@ pub fn stage(
     progress: &dyn Fn(u64, u64),
     cancel: &AtomicBool,
 ) -> Result<Staged> {
-    let tmp = tempfile::Builder::new().prefix("knobfx-").tempdir()?;
+    let tmp = tempfile::Builder::new().prefix("knobfx-cli-").tempdir()?;
     let mut folders: Vec<PathBuf> = Vec::new();
     for (i, package) in packages.iter().enumerate() {
         stage(&format!("Downloading {}", package.label));

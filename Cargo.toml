@@ -1,7 +1,8 @@
 [package]
-name = "knobfx"
+name = "knobfx-cli"
 version = "0.2.0"
 edition = "2024"
+license = "MIT"
 publish = false
 description = "Browse, download and update Knob FX for the Akai MPC Sample"
 

@@ -31,7 +31,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
-      NAME: knobfx-${{ matrix.name }}
+      NAME: knobfx-cli-${{ matrix.name }}
       TARGETS: ${{ matrix.targets }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,13 +56,13 @@ jobs:
             cargo build --locked --release --target "$target"
           done
           if [ "$RUNNER_OS" = macOS ]; then
-            lipo -create -output "$NAME/knobfx" target/*-apple-darwin/release/knobfx
+            lipo -create -output "$NAME/knobfx-cli" target/*-apple-darwin/release/knobfx-cli
           else
-            cp "target/$TARGETS/release/knobfx" "$NAME/"
+            cp "target/$TARGETS/release/knobfx-cli" "$NAME/"
           fi
-          cp README.md THIRD_PARTY_NOTICES.md "$NAME/"
+          cp README.md LICENSE THIRD_PARTY_NOTICES.md "$NAME/"
       - name: Check that it runs
-        run: test "$("$NAME/knobfx" --version)" = "knobfx $KNOBFX_VERSION"
+        run: test "$("$NAME/knobfx-cli" --version)" = "knobfx-cli $KNOBFX_VERSION"
       - run: tar -czf "$NAME.tar.gz" "$NAME"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -89,6 +89,6 @@ jobs:
       # That newer commit then makes the release instead.
       - name: Release
         run: |
-          tar -xzf knobfx-linux-x86_64.tar.gz
-          tag=v$(knobfx-linux-x86_64/knobfx --version | cut -d' ' -f2)
+          tar -xzf knobfx-cli-linux-x86_64.tar.gz
+          tag=v$(knobfx-cli-linux-x86_64/knobfx-cli --version | cut -d' ' -f2)
           gh release create "$tag" --target "$COMMIT" --title "$tag" --generate-notes *.tar.gz SHA256SUMS
