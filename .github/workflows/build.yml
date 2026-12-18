@@ -1,43 +1,24 @@
-# Every commit is tested. Commits on main are also built and released.
-name: Release
+# Builds and releases each commit on main that passed test.yml.
+name: Build
 
 on:
-  push:
-    branches: ["**"]
-    paths-ignore: ["**.md"]
+  workflow_run:
+    workflows: [Test]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
 env:
-  # Fixed, so a new Rust version with new lints can't block a release.
-  RUSTUP_TOOLCHAIN: 1.100.1
+  RUSTUP_TOOLCHAIN: 1.100.1 # Same as in test.yml
   CARGO_TERM_COLOR: always
+  # The tested commit. GITHUB_SHA would be the newest one on main.
+  COMMIT: ${{ github.event.workflow_run.head_sha }}
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: cargo fmt --check
-      - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked
-      # Major and minor come from Cargo.toml, and the last number counts the runs.
-      - id: version
-        run: |
-          base=$(cargo metadata --locked --no-deps --format-version 1 | jq -r '.packages[0].version')
-          echo "version=${base%.*}.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
-
   build:
-    needs: test
-    if: github.ref == 'refs/heads/main'
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     strategy:
       matrix:
         include:
@@ -50,13 +31,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
-      KNOBFX_VERSION: ${{ needs.test.outputs.version }}
       NAME: knobfx-${{ matrix.name }}
       TARGETS: ${{ matrix.targets }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.COMMIT }}
           persist-credentials: false
+      # Major and minor come from Cargo.toml, and the last number counts the builds.
+      - name: Set the version
+        run: |
+          base=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          echo "KNOBFX_VERSION=${base%.*}.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y musl-tools
       - run: |
@@ -86,7 +72,7 @@ jobs:
           retention-days: 1
 
   release:
-    needs: [test, build]
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -94,10 +80,13 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TAG: v${{ needs.test.outputs.version }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           merge-multiple: true
       - run: sha256sum *.tar.gz > SHA256SUMS
-      - run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes *.tar.gz SHA256SUMS
+      - name: Release
+        run: |
+          tar -xzf knobfx-linux-x86_64.tar.gz
+          tag=v$(knobfx-linux-x86_64/knobfx --version | cut -d' ' -f2)
+          gh release create "$tag" --target "$COMMIT" --title "$tag" --generate-notes *.tar.gz SHA256SUMS

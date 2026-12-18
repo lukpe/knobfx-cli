@@ -1,5 +1,8 @@
 # knobfx
 
+[![Test](https://github.com/lukpe/knobfx/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lukpe/knobfx/actions/workflows/test.yml)
+[![Build](https://github.com/lukpe/knobfx/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/lukpe/knobfx/actions/workflows/build.yml)
+
 A terminal dashboard that downloads and updates Knob FX for the Akai MPC Sample, on your SD card or in a local folder. The list comes from [samplemods.com](https://samplemods.com).
 
 ## Install
@@ -42,7 +45,7 @@ export PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH"
 
 ## Releases
 
-Every commit is tested. A commit on `main` is also built and released as `v0.2.N`, where `N` counts the workflow runs. Change the first two numbers in `Cargo.toml`. Commits that only touch Markdown files are skipped.
+Every commit is tested. A commit on `main` is also built and released as `v0.2.N`, where `N` counts the builds. Change the first two numbers in `Cargo.toml`. Commits that only touch Markdown files are skipped.
 
 ## Keys
 
