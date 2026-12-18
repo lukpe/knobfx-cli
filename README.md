@@ -5,6 +5,8 @@
 
 A terminal dashboard that downloads and updates Knob FX for the Akai MPC Sample, on your SD card or in a local folder. The list comes from [samplemods.com](https://samplemods.com).
 
+![The dashboard, with the Knob FX catalog, details of the highlighted one, and what's installed on the SD card](docs/screenshot.png)
+
 ## Install
 
 Download the archive for macOS (Apple silicon and Intel) or Linux (x86-64) from the [latest release](https://github.com/lukpe/knobfx/releases/latest), or use the GitHub CLI:
@@ -45,7 +47,7 @@ export PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH"
 
 ## Releases
 
-Every commit is tested. A commit on `main` is also built and released as `v0.2.N`, where `N` counts the builds. Change the first two numbers in `Cargo.toml`. Commits that only touch Markdown files are skipped.
+Every commit is tested. A commit on `main` is also built and released as `v0.2.N`, where `N` counts the builds. Change the first two numbers in `Cargo.toml`. Commits that only touch Markdown files or `docs/` are skipped.
 
 ## Keys
 
