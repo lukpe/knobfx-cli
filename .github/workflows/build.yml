@@ -85,6 +85,8 @@ jobs:
         with:
           merge-multiple: true
       - run: sha256sum *.tar.gz > SHA256SUMS
+      # GitHub answers 403 when main got a commit that changes .github/workflows during the build.
+      # That newer commit then makes the release instead.
       - name: Release
         run: |
           tar -xzf knobfx-linux-x86_64.tar.gz
