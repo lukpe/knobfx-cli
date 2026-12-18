@@ -1,7 +1,7 @@
 # knobfx
 
-[![Test](https://github.com/lukpe/knobfx/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lukpe/knobfx/actions/workflows/test.yml)
-[![Build](https://github.com/lukpe/knobfx/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/lukpe/knobfx/actions/workflows/build.yml)
+[![Test](https://github.com/lukpe/knobfx-cli/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lukpe/knobfx-cli/actions/workflows/test.yml)
+[![Build](https://github.com/lukpe/knobfx-cli/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/lukpe/knobfx-cli/actions/workflows/build.yml)
 
 A terminal dashboard that downloads and updates Knob FX for the Akai MPC Sample, on your SD card or in a local folder. The list comes from [samplemods.com](https://samplemods.com).
 
@@ -9,10 +9,10 @@ A terminal dashboard that downloads and updates Knob FX for the Akai MPC Sample,
 
 ## Install
 
-Download the archive for macOS (Apple silicon and Intel) or Linux (x86-64) from the [latest release](https://github.com/lukpe/knobfx/releases/latest), or use the GitHub CLI:
+Download the archive for macOS (Apple silicon and Intel) or Linux (x86-64) from the [latest release](https://github.com/lukpe/knobfx-cli/releases/latest), or use the GitHub CLI:
 
 ```bash
-gh release download --repo lukpe/knobfx --pattern 'knobfx-macos-universal.tar.gz'
+gh release download --repo lukpe/knobfx-cli --pattern 'knobfx-macos-universal.tar.gz'
 ```
 
 ```bash
