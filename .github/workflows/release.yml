@@ -1,0 +1,103 @@
+# Every commit is tested. Commits on main are also built and released.
+name: Release
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md"]
+
+permissions:
+  contents: read
+
+env:
+  # Fixed, so a new Rust version with new lints can't block a release.
+  RUSTUP_TOOLCHAIN: 1.100.1
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      # Major and minor come from Cargo.toml, and the last number counts the runs.
+      - id: version
+        run: |
+          base=$(cargo metadata --locked --no-deps --format-version 1 | jq -r '.packages[0].version')
+          echo "version=${base%.*}.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        include:
+          - name: macos-universal
+            os: macos-latest
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+          - name: linux-x86_64
+            os: ubuntu-latest
+            targets: x86_64-unknown-linux-musl
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      KNOBFX_VERSION: ${{ needs.test.outputs.version }}
+      NAME: knobfx-${{ matrix.name }}
+      TARGETS: ${{ matrix.targets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustup target add $TARGETS
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build
+        run: |
+          mkdir "$NAME"
+          for target in $TARGETS; do
+            cargo build --locked --release --target "$target"
+          done
+          if [ "$RUNNER_OS" = macOS ]; then
+            lipo -create -output "$NAME/knobfx" target/*-apple-darwin/release/knobfx
+          else
+            cp "target/$TARGETS/release/knobfx" "$NAME/"
+          fi
+          cp README.md THIRD_PARTY_NOTICES.md "$NAME/"
+      - name: Check that it runs
+        run: test "$("$NAME/knobfx" --version)" = "knobfx $KNOBFX_VERSION"
+      - run: tar -czf "$NAME.tar.gz" "$NAME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.test.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          merge-multiple: true
+      - run: sha256sum *.tar.gz > SHA256SUMS
+      - run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes *.tar.gz SHA256SUMS

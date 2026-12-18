@@ -23,11 +23,17 @@ use card::{Card, Kind, State, Status, find_cards, status};
 use catalog::{Catalog, Fx, Sort, arrange};
 use updates::CheckState;
 
+/// Set by the release workflow; local builds use the version in Cargo.toml.
+const VERSION: &str = match option_env!("KNOBFX_VERSION") {
+    Some(version) => version,
+    None => env!("CARGO_PKG_VERSION"),
+};
+
 /// Knob FX from samplemods.com for the Akai MPC Sample.
 ///
 /// Without a command, this opens the full-screen dashboard.
 #[derive(Parser)]
-#[command(version)]
+#[command(version = VERSION)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Cmd>,

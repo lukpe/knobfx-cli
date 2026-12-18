@@ -2,7 +2,25 @@
 
 A terminal dashboard that downloads and updates Knob FX for the Akai MPC Sample, on your SD card or in a local folder. The list comes from [samplemods.com](https://samplemods.com).
 
-## Run it
+## Install
+
+Download the archive for macOS (Apple silicon and Intel) or Linux (x86-64) from the [latest release](https://github.com/lukpe/knobfx/releases/latest), or use the GitHub CLI:
+
+```bash
+gh release download --repo lukpe/knobfx --pattern 'knobfx-macos-universal.tar.gz'
+```
+
+```bash
+tar -xzf knobfx-macos-universal.tar.gz && ./knobfx-macos-universal/knobfx
+```
+
+The macOS build isn't notarized by Apple. If you downloaded it with a browser and macOS blocks it, run this first:
+
+```bash
+xattr -d com.apple.quarantine knobfx-macos-universal/knobfx
+```
+
+## Build it yourself
 
 You need [Rust](https://rustup.rs).
 
@@ -21,6 +39,10 @@ With Homebrew's `rustup`, `cargo` is only found after adding this to `~/.zshrc`:
 ```bash
 export PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH"
 ```
+
+## Releases
+
+Every commit is tested. A commit on `main` is also built and released as `v0.2.N`, where `N` counts the workflow runs. Change the first two numbers in `Cargo.toml`. Commits that only touch Markdown files are skipped.
 
 ## Keys
 
